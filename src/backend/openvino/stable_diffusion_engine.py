@@ -31,6 +31,7 @@ from diffusers.utils.torch_utils import randn_tensor
 from diffusers.utils import PIL_INTERPOLATION
 
 import cv2
+import logging
 import os
 import sys
 
@@ -43,6 +44,8 @@ from PIL import Image
 import glob
 import json
 import time
+
+logger = logging.getLogger(__name__)
 
 
 def scale_fit_to_window(
@@ -1397,7 +1400,7 @@ class LatentConsistencyEngineAdvanced(DiffusionPipeline):
             image, has_nsfw_concept = self.safety_checker(
                 images=image, clip_input=safety_checker_input.pixel_values.to(dtype)
             )
-        return image, has_nsfw_concep
+        return image, has_nsfw_concept
 
     def prepare_latents(
         self,
