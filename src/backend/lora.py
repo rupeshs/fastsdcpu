@@ -19,6 +19,7 @@ class _lora_info:
         weight: float,
     ):
         self.path = path
+        self.file_name = Path(path).name
         self.adapter_name = get_file_name(path)
         self.weight = weight
 
@@ -104,6 +105,21 @@ def get_active_lora_weights():
             )
         )
     return active_loras
+
+
+def get_active_loras() -> list[dict]:
+    """
+    Return shareable metadata for the LoRAs loaded in the current pipeline.
+    Only the file name is stored, never the local path.
+    If the same file was loaded more than once, the last weight wins.
+    """
+    loras = {}
+    for lora in _loaded_loras:
+        loras[lora.file_name] = {
+            "file_name": lora.file_name,
+            "weight": lora.weight,
+        }
+    return list(loras.values())
 
 
 def reset_active_lora_weights():
