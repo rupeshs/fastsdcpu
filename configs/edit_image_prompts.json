@@ -75,6 +75,14 @@
         "display_name": "Acrylic painting",
         "prompt": "Transform image into a flattened, vibrant acrylic painting. Strip object to solid color with simplified forms. No shading, no shadows, no gradients. Add hand-painted texture with imperfect outlines and wobbly edges. Minimal details."
     },
+    "multi_two_people_photo": {
+        "display_name": "Multiple images: Two people posing together",
+        "prompt": "A photo of two people standing side by side and posing together for a photo: the person from image 1 on the left and the person from image 2 on the right. Both are smiling and looking at the camera. Keep both faces, identities and clothes unchanged. Plain light background, natural light."
+    },
+    "multi_person_in_scene": {
+        "display_name": "Multiple images: Put person into scene",
+        "prompt": "Place the person from image 1 into the scene of image 2. Match the lighting, perspective and colors of the scene. Keep the person's face, identity and clothing unchanged."
+    },
     "coloring_page": {
         "display_name": "Coloring Page",
         "prompt": "A black and white line drawing coloring illustration.The overall illustration style is fresh and simple, using clear and smooth black outline lines, without shadows, grayscale, or color filling, with a pure white background for easy coloring."
