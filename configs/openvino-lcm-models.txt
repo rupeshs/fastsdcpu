@@ -12,4 +12,4 @@ rupeshs/flux2-klein-4b-int4-ov
 rupeshs/iris-3b-int8-ov
 rupeshs/flux3-image-klein-int4-ov
 rupeshs/fibo2-edit-turbo-int4-ov
-models\qwen-image-2.1-dmd2-2step-ov-int4
+rupeshs/qwen-image-2.1-dmd2-2step-ov-int4

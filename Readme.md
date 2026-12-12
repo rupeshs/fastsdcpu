@@ -16,6 +16,7 @@ The following interfaces are available :
 🚀 Using **OpenVINO(SDXS-512-0.9)**, it took **0.82 seconds** (**820 milliseconds**) to create a single 512x512 image on a **Core i7-12700**.
 
 ## 📰 News
+- **2026-12-12** - Added Qwen 2.1 Image DMD2 2 steps support and multiple image input edit 
 - **2026-10-31** - Added Fibo 2.0 Edit Turbo support (OpenVINO, INT4), instruction based image editing (4 steps)
 - **2026-10-25** - Added FLUX.3 Image Klein support (OpenVINO, INT4), text-to-image and image editing (2 to 4 steps)
 - **2026-10-18** - Add Iris 3B Turbo OpenVINO support for pixel-space image generation (No VAE)
@@ -41,6 +42,7 @@ The following interfaces are available :
 - [Iris 3B OpenVINO (pixel-space)](#iris-openvino)
 - [FLUX.3 Image Klein OpenVINO](#flux3-openvino)
 - [Fibo 2.0 Edit Turbo OpenVINO](#fibo2-openvino)
+- [Qwen-Image 2.1 DMD2 2 steps OpenVINO](#qwen-image-openvino)
 - [Image Editing support](#image-edit)
 - [Installation](#installation)
 - [Real-time text to image (EXPERIMENTAL)](#real-time-text-to-image)
@@ -164,6 +166,8 @@ If we enable Tiny decoder(TAESD) we can save some memory(2GB approx) for example
 - Add Iris 3B Turbo OpenVINO support for pixel-space image generation (VAE-free)
 - Add FLUX.3 image kelin(OpenVINO) support, text to image and image editing(2 to 4 steps)
 - Add Fibo 2.0 Edit Turbo (OpenVINO) support, instruction based image editing(4 steps)
+- Add Qwen-Image 2.1 DMD2 (OpenVINO) support, text to image and image editing(2 steps)
+- Add image editing with multiple input images
 
 ## Architecture
 
@@ -404,6 +408,33 @@ To use it, select OpenVINO mode, choose `rupeshs/fibo2-edit-turbo-int4-ov` and u
 - Guidance scale and negative prompt have no effect (the turbo model runs without CFG)
 - The weights are under the CC BY-NC 4.0 license, for **non-commercial use only**; commercial use needs an agreement with [Bria AI](https://platform.bria.ai/licensing/pricing?model=fibo-2)
 
+<a id="qwen-image-openvino"></a>
+
+### Qwen-Image 2.1 DMD2 2 steps OpenVINO support
+
+FastSD CPU supports [Qwen-Image 2.1](https://huggingface.co/Qwen/Qwen-Image-2.1) in OpenVINO mode, for both text to image and image editing. The model is the 7B Qwen-Image 2.1 DiT with the [DMD2 2-step LoRA](https://huggingface.co/linoyts/Qwen-Image-2.1-DMD2-2steps) merged in, so it needs only 2 steps.
+
+- *Qwen-Image 2.1 DMD2 2 steps OpenVINO int4* - [rupeshs/qwen-image-2.1-dmd2-2step-ov-int4](https://huggingface.co/rupeshs/qwen-image-2.1-dmd2-2step-ov-int4)
+
+The DiT and the Qwen3-VL text and vision encoders are compressed to int4 (NNCF weight compression), and the VAE stays FP16.
+
+| Item            | Value                                                                       |
+| --------------- | --------------------------------------------------------------------------- |
+| Task            | Text to image and image editing (up to 10 input images)                     |
+| Steps           | 2 (fixed)                                                                   |
+| Image size      | Text to image: width and height must be multiples of 32. Editing: the aspect ratio of the first input image, at about the area of the width x height setting |
+| Model size      | 9.0 GB (int4)                                                               |
+| Peak RAM        | ~21 GB text to image, ~22 GB edit with 1 input image, 512 x 512             |
+| Latency         | ~31 s at 512 x 512, ~147 s at 1024 x 1024, text to image, 2 steps, Intel Core i7-12700 |
+| Latency (edit)  | ~61 s with 1 input image, ~95 s with 2 input images, 512 x 512, 2 steps, Intel Core i7-12700 |
+
+To use it, select OpenVINO mode, choose `rupeshs/qwen-image-2.1-dmd2-2step-ov-int4` and set the inference steps to 2.
+
+:exclamation: Please note the following points with the Qwen-Image 2.1 workflow:
+- Inference steps must be 2, any other value gives an error
+- Guidance scale has no effect (the 2-step model runs without CFG), negative prompt and Tiny AutoEncoder are not supported
+- The weights are under the [Qwen Research License](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE), for **non-commercial research and evaluation use only**
+
 ### Convert SD 1.5 models to OpenVINO LCM-LoRA fused models
 
 We first creates LCM-LoRA baked in model,replaces the scheduler with LCM and then converts it into OpenVINO model. For more details check [LCM OpenVINO Converter](https://github.com/rupeshs/lcm-openvino-converter), you can use this tools to convert any StableDiffusion 1.5 fine tuned models to OpenVINO.
@@ -419,8 +450,11 @@ FastSD CPU supports image editing in OpenVINO mode with the following models:
 | FLUX.2-klein-4B     | [rupeshs/flux2-klein-4b-int4-ov](https://huggingface.co/rupeshs/flux2-klein-4b-int4-ov)               | 3 to 4 | Yes           | -                                         |
 | FLUX.3 Image Klein  | [rupeshs/flux3-image-klein-int4-ov](https://huggingface.co/rupeshs/flux3-image-klein-int4-ov)         | 2 to 4 | Yes           | [Notes](#flux3-openvino)                  |
 | Fibo 2.0 Edit Turbo | [rupeshs/fibo2-edit-turbo-int4-ov](https://huggingface.co/rupeshs/fibo2-edit-turbo-int4-ov)           | 4      | No, edit only | [Notes](#fibo2-openvino) (non-commercial) |
+| Qwen-Image 2.1 DMD2 | [rupeshs/qwen-image-2.1-dmd2-2step-ov-int4](https://huggingface.co/rupeshs/qwen-image-2.1-dmd2-2step-ov-int4) | 2      | Yes           | [Notes](#qwen-image-openvino) (non-commercial) |
 
 To edit an image, select OpenVINO mode, choose one of these models and use the Edit Image tab in the Web UI.
+
+You can also add several images and combine them, up to 10 (5 for Fibo 2.0). Refer to them in upload order as *image 1*, *image 2*, e.g. *Dress the person in image 1 with the outfit from image 2*. The first image sets the aspect ratio of the output, and each extra image makes generation slower.
 
 FastSD comes with following image editing prompt presets:
 

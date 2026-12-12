@@ -23,9 +23,19 @@ previous_model_id = ""
 previous_num_of_images = 0
 
 
+def get_gallery_images(gallery_items) -> list:
+    """The PIL images of the upload gallery, whose items are (image, caption) pairs."""
+    images = []
+    for item in gallery_items or []:
+        image = item[0] if isinstance(item, (list, tuple)) else item
+        if image is not None:
+            images.append(image)
+    return images
+
+
 def edit_image(
     prompt,
-    init_image,
+    gallery_items,
 ) -> Any:
     context = get_context(InterfaceType.WEBUI)
     global \
@@ -37,7 +47,12 @@ def edit_image(
 
     app_settings.settings.lcm_diffusion_setting.prompt = prompt
     app_settings.settings.lcm_diffusion_setting.negative_prompt = ""
-    app_settings.settings.lcm_diffusion_setting.init_image = init_image
+    init_images = get_gallery_images(gallery_items)
+    if not init_images:
+        show_error("Please upload at least one image to edit")
+        return None
+    print(f"Editing with {len(init_images)} input image(s)")
+    app_settings.settings.lcm_diffusion_setting.init_image = init_images
 
     app_settings.settings.lcm_diffusion_setting.diffusion_task = (
         DiffusionTask.edit_image.value
@@ -96,7 +111,19 @@ def get_edit_image_ui() -> None:
     with gr.Blocks():
         with gr.Row():
             with gr.Column():
-                input_image = gr.Image(label="Image", type="pil")
+                input_images = gr.Gallery(
+                    label="Images",
+                    type="pil",
+                    interactive=True,
+                    file_types=["image"],
+                    columns=3,
+                    height=320,
+                    object_fit="contain",
+                )
+                gr.Markdown(
+                    "Add one or more images. Refer to them in upload order as *image 1*, *image 2*, "
+                    "e.g. *Dress the person in image 1 with the outfit from image 2*."
+                )
                 with gr.Row():
                     prompt = gr.Textbox(
                         show_label=False,
@@ -119,7 +146,7 @@ def get_edit_image_ui() -> None:
 
                 input_params = [
                     prompt,
-                    input_image,
+                    input_images,
                 ]
                 default_prompt.change(
                     fn=update_prompt,
