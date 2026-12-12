@@ -2,6 +2,7 @@ import json
 from os import path, mkdir
 from typing import Any
 from uuid import uuid4
+from backend.lora import get_active_loras
 from backend.models.lcmdiffusion_setting import LCMDiffusionSetting
 from utils import get_image_file_extension
 
@@ -10,10 +11,8 @@ def get_exclude_keys():
     exclude_keys = {
         "init_image": True,
         "generated_images": True,
-        "lora": {
-            "models_dir": True,
-            "path": True,
-        },
+        # LoRA details are replaced by the "loras" list built in save_images.
+        "lora": True,
         "dirs": True,
         "controlnet": {
             "adapter_path": True,
@@ -63,6 +62,12 @@ class ImageSaver:
                 image.save(path.join(out_path, image_file_name), quality = jpeg_quality)
             if lcm_diffusion_setting:
                 data = lcm_diffusion_setting.model_dump(exclude=get_exclude_keys())
+                # Store only the file names of the loaded LoRAs, never local paths.
+                lora_supported = not (
+                    lcm_diffusion_setting.use_openvino
+                    or lcm_diffusion_setting.use_gguf_model
+                )
+                data["loras"] = get_active_loras() if lora_supported else []
                 if image_seeds:
                     data['image_seeds'] = image_seeds
                 with open(path.join(out_path, f"{gen_id}.json"), "w") as json_file:
