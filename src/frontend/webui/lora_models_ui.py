@@ -41,7 +41,7 @@ def on_click_update_weight(*lora_weights):
         )
 
 
-def on_click_load_lora(lora_name, lora_weight):
+def on_click_load_lora(lora_name, lora_weight, shown_rows):
     if app_settings.settings.lcm_diffusion_setting.use_openvino:
         gr.Warning("Currently LoRA is not supported in OpenVINO.")
         return
@@ -79,12 +79,15 @@ def on_click_load_lora(lora_name, lora_weight):
     for idx, lora in enumerate(active_weights):
         labels.append(f"{lora[0]}: ")
         values.append(lora[1])
-        rows.append(gr.Row.update(visible=True))
-    for i in range(len(active_weights), _MAX_LORA_WEIGHTS):
+        rows.append(gr.update(visible=True))
+    for idx in range(len(active_weights), _MAX_LORA_WEIGHTS):
         labels.append(f"Update weight")
         values.append(0.0)
-        rows.append(gr.Row.update(visible=False))
-    return labels + values + rows
+        # Gradio 6 can't show a row again after an update sets visible=False, and
+        # it ignores "hidden" on rows that were never shown, so skip those rows
+        rows.append(gr.update(visible="hidden") if idx < shown_rows else gr.skip())
+    shown_rows = max(shown_rows, len(active_weights))
+    return labels + values + rows + [shown_rows]
 
 
 def get_lora_models_ui() -> None:
@@ -144,6 +147,9 @@ def get_lora_models_ui() -> None:
                         scale=0,
                     )
 
+                # Number of LoRA rows shown so far in this browser session
+                shown_rows = gr.State(0)
+
                 global _MAX_LORA_WEIGHTS
                 global _custom_lora_sliders
                 global _custom_lora_names
@@ -170,11 +176,12 @@ def get_lora_models_ui() -> None:
 
     load_lora_btn.click(
         fn=on_click_load_lora,
-        inputs=[lora_model, lora_weight],
+        inputs=[lora_model, lora_weight, shown_rows],
         outputs=[
             *_custom_lora_names,
             *_custom_lora_sliders,
             *_custom_lora_columns,
+            shown_rows,
         ],
     )
 
