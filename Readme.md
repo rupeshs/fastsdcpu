@@ -227,6 +227,7 @@ FastSD CPU can generate images in near real time while you type, using OpenVINO 
 | Topic | Description |
 | ----- | ----------- |
 | <a id="models"></a>[Models](docs/models.md) | Configure LCM, OpenVINO and LCM-LoRA models |
+| <a id="how-to-use-lcm-lora-models-offline"></a>[Offline LCM-LoRA](docs/models.md#use-lcm-lora-models-offline) | Load LCM-LoRA models from a local folder |
 | <a id="openvino"></a><a id="iris-openvino"></a><a id="flux3-openvino"></a><a id="fibo2-openvino"></a><a id="qwen-image-openvino"></a>[OpenVINO](docs/openvino.md) | Default OpenVINO models, model notes and converting your own models |
 | <a id="gguf-support"></a>[GGUF](docs/gguf.md) | Run FLUX.2 Klein GGUF models |
 | <a id="image-edit"></a>[Image editing](docs/image-editing.md) | Supported image editing models and prompt presets |
